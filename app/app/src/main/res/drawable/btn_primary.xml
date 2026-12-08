@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded indigo primary button with a darker pressed state. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <solid android:color="@color/anlr_accent_dark" />
+            <padding
+                android:left="18dp"
+                android:top="10dp"
+                android:right="18dp"
+                android:bottom="10dp" />
+        </shape>
+    </item>
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <solid android:color="#3A4176" />
+            <padding
+                android:left="18dp"
+                android:top="10dp"
+                android:right="18dp"
+                android:bottom="10dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <solid android:color="#4F46E5" />
+            <padding
+                android:left="18dp"
+                android:top="10dp"
+                android:right="18dp"
+                android:bottom="10dp" />
+        </shape>
+    </item>
+</selector>

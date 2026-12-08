@@ -1,70 +1,102 @@
 [
     {
-        "merged": "net.anlr.app-release-23:/mipmap-xhdpi_ic_launcher.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-xhdpi/ic_launcher.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-xxhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-xxxhdpi/ic_launcher_round.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-xxxhdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-xxxhdpi/ic_launcher_foreground.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "net.anlr.app-main-24:/mipmap-anydpi-v26/ic_launcher.xml"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-xxhdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-xxhdpi/ic_launcher_foreground.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-mdpi_ic_launcher_foreground.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-mdpi/ic_launcher_foreground.png"
+        "merged": "net.anlr.app-release-23:/drawable_btn_primary.xml.flat",
+        "source": "net.anlr.app-main-24:/drawable/btn_primary.xml"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-hdpi_ic_launcher_round.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-hdpi/ic_launcher_round.png"
+        "merged": "net.anlr.app-release-23:/layout_activity_main.xml.flat",
+        "source": "net.anlr.app-main-24:/layout/activity_main.xml"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-mdpi_ic_launcher_round.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-mdpi/ic_launcher_round.png"
+        "merged": "net.anlr.app-release-23:/drawable_input_bg.xml.flat",
+        "source": "net.anlr.app-main-24:/drawable/input_bg.xml"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "net.anlr.app-main-24:/mipmap-anydpi-v26/ic_launcher_round.xml"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-hdpi_ic_launcher_foreground.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-hdpi/ic_launcher_foreground.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-xxxhdpi/ic_launcher.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-mdpi_ic_launcher.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-mdpi/ic_launcher.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-xhdpi/ic_launcher.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-hdpi_ic_launcher.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-hdpi/ic_launcher.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-hdpi/ic_launcher.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-xxxhdpi_ic_launcher.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-xxxhdpi/ic_launcher.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-hdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-hdpi/ic_launcher_foreground.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-xxhdpi_ic_launcher_round.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-xxhdpi/ic_launcher_round.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-xhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-xhdpi_ic_launcher_round.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-xhdpi/ic_launcher_round.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-xhdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-xhdpi/ic_launcher_foreground.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-xxhdpi_ic_launcher_foreground.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-xxhdpi/ic_launcher_foreground.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-xxxhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-xhdpi_ic_launcher_foreground.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-xhdpi/ic_launcher_foreground.png"
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-anydpi-v26/ic_launcher_round.xml"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-xxhdpi_ic_launcher.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-xxhdpi/ic_launcher.png"
+        "merged": "net.anlr.app-release-23:/drawable_header_bg.xml.flat",
+        "source": "net.anlr.app-main-24:/drawable/header_bg.xml"
     },
     {
-        "merged": "net.anlr.app-release-23:/mipmap-xxxhdpi_ic_launcher_foreground.png.flat",
-        "source": "net.anlr.app-main-24:/mipmap-xxxhdpi/ic_launcher_foreground.png"
+        "merged": "net.anlr.app-release-23:/drawable_card_bg.xml.flat",
+        "source": "net.anlr.app-main-24:/drawable/card_bg.xml"
+    },
+    {
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-xxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-mdpi/ic_launcher.png"
+    },
+    {
+        "merged": "net.anlr.app-release-23:/drawable_btn_danger.xml.flat",
+        "source": "net.anlr.app-main-24:/drawable/btn_danger.xml"
+    },
+    {
+        "merged": "net.anlr.app-release-23:/layout_activity_terminal.xml.flat",
+        "source": "net.anlr.app-main-24:/layout/activity_terminal.xml"
+    },
+    {
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-mdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-hdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "/home/rex/.gradle/daemon/8.9/net.anlr.app-release-23:/mipmap-mdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/rex/.gradle/daemon/8.9/net.anlr.app-main-24:/mipmap-mdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "net.anlr.app-release-23:/layout_item_rootfs.xml.flat",
+        "source": "net.anlr.app-main-24:/layout/item_rootfs.xml"
     }
 ]

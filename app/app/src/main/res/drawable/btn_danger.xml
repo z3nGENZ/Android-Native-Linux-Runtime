@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outline-style danger button (transparent fill, red stroke). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="1dp"
+                android:color="#5A4A5E" />
+            <padding
+                android:left="18dp"
+                android:top="10dp"
+                android:right="18dp"
+                android:bottom="10dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/anlr_danger" />
+            <padding
+                android:left="18dp"
+                android:top="10dp"
+                android:right="18dp"
+                android:bottom="10dp" />
+        </shape>
+    </item>
+</selector>

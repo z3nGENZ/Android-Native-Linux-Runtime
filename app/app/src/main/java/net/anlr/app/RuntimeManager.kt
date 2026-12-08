@@ -4,106 +4,102 @@ import android.content.Context
 import java.io.File
 
 /**
- * Runtime Manager: owns the Debian rootfs and guest sessions.
+ * Runtime Manager: Android-side coordinator for the Debian guest.
  *
  * Responsibilities (mirrors the architecture diagram):
- *  - install the Debian ARM64 rootfs from assets on first run,
+ *  - know where the rootfs lives (extraction itself is
+ *    [RootfsInstaller]'s job),
  *  - choose the execution mode: rooted (direct chroot) when root is
  *    available, otherwise rootless (PRoot — a ptrace compatibility
  *    layer, *not* a native container),
- *  - start/stop terminal sessions through [SessionManager].
+ *  - build the PRoot launch argv + environment for terminal sessions.
  *
- * The heavy lifting lives in the Rust `anlr-runtime` crate; this class
- * is the Android-side coordinator and process launcher.
+ * The bundled PRoot binaries ship as jniLibs (libproot.so,
+ * libprootloader.so, libtalloc.so, libandroid-shmem.so); with legacy
+ * packaging they are extracted into `applicationInfo.nativeLibraryDir`,
+ * which is one of the few places an app may execute files from.
  */
 class RuntimeManager(private val context: Context) {
 
     enum class Mode { ROOTLESS, ROOTED }
 
-    val sessionManager = SessionManager()
-
     /** Directory holding the extracted Debian rootfs. */
-    val rootfsDir: File get() = File(context.filesDir, "rootfs/debian")
+    val rootfsDir: File get() = RootfsInstaller.rootfsDir(context.filesDir)
 
     /** Directory holding runtime state (sessions registry, logs). */
     val stateDir: File get() = File(context.filesDir, "state")
 
     /** Has the rootfs been installed (extracted + verified)? */
-    fun isRootfsInstalled(): Boolean =
-        File(rootfsDir, "etc/os-release").isFile
+    fun isRootfsInstalled(): Boolean = RootfsInstaller.isInstalled(context.filesDir)
 
     /** Human-readable rootfs status for the UI, e.g. the PRETTY_NAME. */
     fun rootfsStatus(): String {
-        val osRelease = File(rootfsDir, "etc/os-release")
-        if (!osRelease.isFile) return "Debian rootfs: not installed"
-        val pretty = osRelease.readLines()
-            .firstOrNull { it.startsWith("PRETTY_NAME=") }
-            ?.removePrefix("PRETTY_NAME=")
-            ?.trim('"')
-        return "Debian rootfs: ${pretty ?: "installed"}"
-    }
-
-    /**
-     * Install the rootfs from the bundled asset `debian-arm64.tar`
-     * (see assets/README.txt). Download-on-first-run builds fetch the
-     * same tarball instead and verify it against manifest.json first.
-     * Returns true when the rootfs is installed afterwards.
-     */
-    fun installRootfsFromAssets(): Boolean {
-        if (isRootfsInstalled()) return true
-        rootfsDir.mkdirs()
-        val tarball = File(context.cacheDir, "debian-arm64.tar")
-        context.assets.open("debian-arm64.tar").use { input ->
-            tarball.outputStream().use { output -> input.copyTo(output) }
-        }
-        // Extraction shells out to tar with an explicit argv (no shell),
-        // mirroring anlr_runtime::rootfs::install_from_tarball.
-        val result = ProcessBuilder("tar", "-xf", tarball.absolutePath, "-C", rootfsDir.absolutePath)
-            .redirectErrorStream(true)
-            .start()
-            .waitFor()
-        return result == 0 && isRootfsInstalled()
+        val info = RootfsInstaller.installedInfo(context.filesDir)
+            ?: return "Debian rootfs: not installed"
+        return "Debian rootfs: ${info.prettyName}"
     }
 
     /** Pick the execution mode for this device. */
     fun chooseMode(): Mode =
         if (NativeBridge.isRootAvailable()) Mode.ROOTED else Mode.ROOTLESS
 
+    /** The bundled PRoot executable (extracted into nativeLibraryDir). */
+    fun prootBinary(): File =
+        File(context.applicationInfo.nativeLibraryDir, "libproot.so")
+
+    /** Writable scratch dir PRoot needs (created on demand). */
+    fun prootTmpDir(): File = File(context.filesDir, "tmp").apply { mkdirs() }
+
     /**
-     * Start a terminal session running [command] inside the rootfs
-     * (default: an interactive login shell). Rootless sessions are
-     * launched through PRoot via the JNI-built argv; rooted sessions go
-     * through `su -c` with the chroot preparation script built by the
-     * Rust runtime (anlr_runtime::rooted::chroot_argv).
+     * Extra environment PRoot itself needs at launch:
+     *  - PROOT_LOADER: the loader binary matching libproot.so,
+     *  - LD_LIBRARY_PATH: so libproot.so finds libtalloc.so /
+     *    libandroid-shmem.so next to it,
+     *  - PROOT_TMP_DIR: writable temp dir inside the app sandbox.
      */
-    fun startSession(
-        name: String = "shell",
-        command: Array<String> = arrayOf("/bin/bash", "-l")
-    ): SessionManager.Session {
-        check(isRootfsInstalled()) { "rootfs not installed" }
-        val mode = chooseMode()
-        val argv: Array<String> = when (mode) {
-            Mode.ROOTLESS -> NativeBridge.buildProotArgv(
-                rootfsDir.absolutePath, "/root", command
-            )
-            Mode.ROOTED -> arrayOf(
-                "su", "-c",
-                "mountpoint -q ${rootfsDir}/proc || mount -t proc proc ${rootfsDir}/proc; " +
-                    "mountpoint -q ${rootfsDir}/dev || mount --bind /dev ${rootfsDir}/dev; " +
-                    "mountpoint -q ${rootfsDir}/sys || mount --bind /sys ${rootfsDir}/sys; " +
-                    "chroot ${rootfsDir} /usr/bin/env -i HOME=/root " +
-                    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin " +
-                    command.joinToString(" ")
-            )
-        }
-        val process = ProcessBuilder(*argv)
-            .directory(rootfsDir)
-            .redirectErrorStream(true)
-            .start()
-        return sessionManager.register(name, mode, process)
+    fun prootEnv(): Map<String, String> {
+        val libDir = context.applicationInfo.nativeLibraryDir
+        return mapOf(
+            "PROOT_LOADER" to File(libDir, "libprootloader.so").absolutePath,
+            "LD_LIBRARY_PATH" to libDir,
+            "PROOT_TMP_DIR" to prootTmpDir().absolutePath
+        )
     }
 
-    fun stopSession(id: String): Boolean = sessionManager.stop(id)
-
-    fun sessions(): List<SessionManager.Session> = sessionManager.list()
+    /**
+     * Build the rootless (PRoot) launch argv for [command] inside
+     * [rootfsDir]:
+     *
+     *   proot -0 -R <rootfs> -w /root -b /dev -b /proc -b /sys
+     *         -b /sdcard:/mnt/android
+     *         /usr/bin/env -i HOME=/root TERM=xterm-256color PATH=…
+     *         <command>
+     *
+     * `-0` fakes uid 0 inside the guest so dpkg/apt can work — the
+     * same approach proot-distro uses; it grants no real privileges
+     * on the host. The /sdcard bind is the Android storage bridge:
+     * shared storage shows up in the guest as /mnt/android.
+     */
+    fun buildProotCommand(rootfsDir: File, command: List<String>): List<String> {
+        val argv = mutableListOf(
+            prootBinary().absolutePath,
+            "-0",
+            // NOTE: "-r" (not "-R") — the Termux proot build's -R macro
+            // misbehaves on Android 16 (guest root stays "/", then the
+            // loader crashes). -r + explicit binds below is the
+            // proot-distro approach and is verified on-device.
+            "-r", rootfsDir.absolutePath,
+            "-w", "/root",
+            "-b", "/dev",
+            "-b", "/proc",
+            "-b", "/sys",
+            "-b", "/sdcard:/mnt/android",
+            "/usr/bin/env", "-i",
+            "HOME=/root",
+            "TERM=xterm-256color",
+            "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        )
+        argv += command
+        return argv
+    }
 }
