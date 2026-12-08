@@ -9,3 +9,8 @@ manifest.json.tmp
 app/keystore.properties
 app/*.jks
 *.jks
+
+.gradle/
+build/
+app/build/
+local.properties
