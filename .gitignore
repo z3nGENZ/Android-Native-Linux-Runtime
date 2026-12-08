@@ -4,3 +4,8 @@ rootfs/*.tar
 *.tar
 manifest.json.tmp
 .DS_Store
+
+# release signing (never commit)
+app/keystore.properties
+app/*.jks
+*.jks

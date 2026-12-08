@@ -1,0 +1,4 @@
+#Tue Dec 08 22:08:28 IST 2026
+base.0=/home/rex/muse-home/z3n/android-native-linux-runtime/app/app/build/intermediates/dex/release/mergeDexRelease/classes.dex
+path.0=classes.dex
+renamed.0=classes.dex

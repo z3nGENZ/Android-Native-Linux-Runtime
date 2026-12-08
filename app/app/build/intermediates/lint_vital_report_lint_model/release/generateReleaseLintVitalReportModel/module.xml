@@ -1,0 +1,19 @@
+<lint-module
+    format="1"
+    dir="/home/rex/muse-home/z3n/android-native-linux-runtime/app/app"
+    name=":app"
+    type="APP"
+    maven="AndroidNativeLinuxRuntime:app:unspecified"
+    agpVersion="8.5.2"
+    buildFolder="build"
+    bootClassPath="/home/rex/Android/platforms/android-34/android.jar:/home/rex/Android/build-tools/34.0.0/core-lambda-stubs.jar"
+    javaSourceLevel="17"
+    compileTarget="android-34"
+    neverShrinking="true">
+  <lintOptions
+      abortOnError="true"
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true"/>
+  <variant name="release"/>
+</lint-module>
