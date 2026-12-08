@@ -43,6 +43,17 @@ android {
             // nativeLibraryDir so they stay executable at runtime —
             // PRoot is launched as a native executable, not dlopen'ed.
             useLegacyPackaging = true
+            // NEVER strip the bundled PRoot binaries: AGP's strip pass
+            // shrinks libproot.so (329,697 -> 297,944 bytes) and the
+            // stripped binary segfaults the moment it starts a guest
+            // (proven on-device: exit 139 even for /bin/true, while the
+            // unstripped binary works). PRoot depends on its ELF layout.
+            keepDebugSymbols += listOf(
+                "**/libproot.so",
+                "**/libprootloader.so",
+                "**/libtalloc.so",
+                "**/libandroid-shmem.so"
+            )
         }
     }
 
