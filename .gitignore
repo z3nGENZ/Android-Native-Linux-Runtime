@@ -1,0 +1,6 @@
+/target/
+rootfs/*.tar
+*.tar.gz
+*.tar
+manifest.json.tmp
+.DS_Store

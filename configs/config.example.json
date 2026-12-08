@@ -1,0 +1,1 @@
+{"default_suite":"trixie","dns_servers":["1.1.1.1","8.8.8.8"],"state_dir":"~/.anlr","storage_binds":[{"guest":"/mnt/android","host":"/storage/emulated/0"},{"guest":"/mnt/android/sdcard","host":"/sdcard"},{"guest":"/mnt/android/storage","host":"/storage"}]}

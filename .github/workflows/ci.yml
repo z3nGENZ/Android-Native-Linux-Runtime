@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build
+        run: cargo build --verbose
+
+      - name: Test
+        run: cargo test --verbose
+
+      - name: Doctor smoke test
+        run: cargo run -p anlr-cli -- doctor
+
+      - name: Rootfs verify smoke test (fixture)
+        run: |
+          mkdir -p /tmp/fake-rootfs/etc
+          printf 'PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nNAME="Debian GNU/Linux"\n' \
+            > /tmp/fake-rootfs/etc/os-release
+          cargo run -p anlr-cli -- rootfs verify /tmp/fake-rootfs

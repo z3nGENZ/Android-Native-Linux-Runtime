@@ -1,0 +1,13 @@
+[package]
+name = "anlr-cli"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Command line front-end for the Android Native Linux Runtime"
+
+[[bin]]
+name = "anlr"
+path = "src/main.rs"
+
+[dependencies]
+anlr-runtime = { path = "../runtime" }

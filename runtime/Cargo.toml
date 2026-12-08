@@ -1,0 +1,8 @@
+[package]
+name = "anlr-runtime"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Core runtime for Android-Native-Linux-Runtime: Debian ARM64 userspace on Android (rootless PRoot baseline, rooted chroot path)"
+
+[dependencies]
