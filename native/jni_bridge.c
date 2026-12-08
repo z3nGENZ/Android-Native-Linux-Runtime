@@ -13,6 +13,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <pty.h>
+#include <signal.h>
+#include <sys/ioctl.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <termios.h>
 
 #define ANLR_VERSION "0.1.0"
 
@@ -115,4 +122,140 @@ Java_net_anlr_app_NativeBridge_buildProotArgv(JNIEnv *env, jobject thiz,
     (*env)->ReleaseStringUTFChars(env, rootfs, rootfs_c);
     (*env)->ReleaseStringUTFChars(env, workdir, workdir_c);
     return out;
+}
+
+/*
+ * ---- PTY subprocess support (v0.3, real terminal) ----
+ *
+ * The line-based ProcessBuilder terminal of v0.2 is replaced by a true
+ * pseudo-terminal, Termux-style: openpty() gives a master/slave pair,
+ * the child gets the slave as its controlling terminal (setsid +
+ * TIOCSCTTY), and the app reads/writes the master fd. This is what
+ * makes interactive programs (vim, top, htop, apt prompts, bash job
+ * control) work.
+ *
+ * nativeCreatePtySubprocess(cmd, argv, envp, cwd, rows, cols)
+ *     : IntArray  -> [masterFd, pid]   (or [-1, -1] on failure)
+ */
+JNIEXPORT jintArray JNICALL
+Java_net_anlr_app_NativeBridge_nativeCreatePtySubprocess(JNIEnv *env, jobject thiz,
+                                                         jstring cmd,
+                                                         jobjectArray argv,
+                                                         jobjectArray envp,
+                                                         jstring cwd,
+                                                         jint rows, jint cols) {
+    (void)thiz;
+    jintArray result = (*env)->NewIntArray(env, 2);
+    jint fail[2] = {-1, -1};
+    if (result == NULL) return NULL;
+
+    struct winsize ws;
+    memset(&ws, 0, sizeof(ws));
+    ws.ws_row = (unsigned short)(rows > 0 ? rows : 24);
+    ws.ws_col = (unsigned short)(cols > 0 ? cols : 80);
+
+    int master = -1, slave = -1;
+    if (openpty(&master, &slave, NULL, NULL, &ws) != 0) {
+        (*env)->SetIntArrayRegion(env, result, 0, 2, fail);
+        return result;
+    }
+
+    const char *cmd_c = (*env)->GetStringUTFChars(env, cmd, NULL);
+    const char *cwd_c = (cwd != NULL) ? (*env)->GetStringUTFChars(env, cwd, NULL) : NULL;
+
+    /* Convert argv/envp to C arrays BEFORE fork (JNI calls in the child
+     * after fork are not safe). */
+    jsize argc = (*env)->GetArrayLength(env, argv);
+    char **cargv = calloc((size_t)argc + 1, sizeof(char *));
+    for (jsize i = 0; i < argc; i++) {
+        jstring s = (jstring)(*env)->GetObjectArrayElement(env, argv, i);
+        const char *cs = (*env)->GetStringUTFChars(env, s, NULL);
+        cargv[i] = strdup(cs);
+        (*env)->ReleaseStringUTFChars(env, s, cs);
+        (*env)->DeleteLocalRef(env, s);
+    }
+    cargv[argc] = NULL;
+
+    jsize envc = (envp != NULL) ? (*env)->GetArrayLength(env, envp) : 0;
+    char **cenvp = calloc((size_t)envc + 1, sizeof(char *));
+    for (jsize i = 0; i < envc; i++) {
+        jstring s = (jstring)(*env)->GetObjectArrayElement(env, envp, i);
+        const char *cs = (*env)->GetStringUTFChars(env, s, NULL);
+        cenvp[i] = strdup(cs);
+        (*env)->ReleaseStringUTFChars(env, s, cs);
+        (*env)->DeleteLocalRef(env, s);
+    }
+    cenvp[envc] = NULL;
+
+    pid_t pid = fork();
+    if (pid == 0) {
+        /* Child: new session, slave becomes controlling terminal. */
+        close(master);
+        setsid();
+        ioctl(slave, TIOCSCTTY, 0);
+        dup2(slave, STDIN_FILENO);
+        dup2(slave, STDOUT_FILENO);
+        dup2(slave, STDERR_FILENO);
+        if (slave > STDERR_FILENO) close(slave);
+        if (cwd_c != NULL) chdir(cwd_c);
+        /* Close every other inherited fd so the guest doesn't hold
+         * app sockets/files open. */
+        for (int fd = 3; fd < 256; fd++) close(fd);
+        signal(SIGPIPE, SIG_DFL);
+        execve(cmd_c, cargv, cenvp);
+        _exit(127);
+    }
+
+    close(slave);
+    for (jsize i = 0; i < argc; i++) free(cargv[i]);
+    free(cargv);
+    for (jsize i = 0; i < envc; i++) free(cenvp[i]);
+    free(cenvp);
+    if (cmd_c != NULL) (*env)->ReleaseStringUTFChars(env, cmd, cmd_c);
+    if (cwd_c != NULL) (*env)->ReleaseStringUTFChars(env, cwd, cwd_c);
+
+    if (pid < 0) {
+        close(master);
+        (*env)->SetIntArrayRegion(env, result, 0, 2, fail);
+        return result;
+    }
+    jint ok[2] = {master, (jint)pid};
+    (*env)->SetIntArrayRegion(env, result, 0, 2, ok);
+    return result;
+}
+
+/* nativeSetPtyWindowSize(fd, rows, cols) */
+JNIEXPORT void JNICALL
+Java_net_anlr_app_NativeBridge_nativeSetPtyWindowSize(JNIEnv *env, jobject thiz,
+                                                      jint fd, jint rows, jint cols) {
+    (void)env;
+    (void)thiz;
+    struct winsize ws;
+    memset(&ws, 0, sizeof(ws));
+    ws.ws_row = (unsigned short)rows;
+    ws.ws_col = (unsigned short)cols;
+    ioctl((int)fd, TIOCSWINSZ, &ws);
+}
+
+/* nativeWaitFor(pid): Int — blocking waitpid, returns exit status
+ * (exit code, or 128+signal when killed). */
+JNIEXPORT jint JNICALL
+Java_net_anlr_app_NativeBridge_nativeWaitFor(JNIEnv *env, jobject thiz, jint pid) {
+    (void)env;
+    (void)thiz;
+    int status = 0;
+    while (waitpid((pid_t)pid, &status, 0) < 0) {
+        /* retry on EINTR */
+    }
+    if (WIFEXITED(status)) return WEXITSTATUS(status);
+    if (WIFSIGNALED(status)) return 128 + WTERMSIG(status);
+    return -1;
+}
+
+/* nativeCloseFd(fd) */
+JNIEXPORT void JNICALL
+Java_net_anlr_app_NativeBridge_nativeCloseFd(JNIEnv *env, jobject thiz, jint fd) {
+    (void)env;
+    (void)thiz;
+    if (fd >= 0) close((int)fd);
 }
